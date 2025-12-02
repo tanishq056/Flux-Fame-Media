@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FluxFame Media - Where Influence Meets Impact</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="module">
+        // --- Firebase Imports ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            signInAnonymously, 
+            signInWithCustomToken, 
+            onAuthStateChanged 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            addDoc, 
+            collection,
+            setLogLevel 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global Firebase instances
+        window.db = null;
+        window.auth = null;
+        window.appId = null;
+
+        // --- Firebase Initialization and Authentication ---
+        async function initializeFirebase() {
+            try {
+                // Mandatory global variables for Canvas environment
+                const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+                window.appId = typeof __app_id !== 'undefined' ? __app_id : 'default-fluxfame-app-id';
+                const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+                if (!firebaseConfig || Object.keys(firebaseConfig).length === 0) {
+                    console.error("Firebase configuration is missing or invalid.");
+                    return;
+                }
+
+                const app = initializeApp(firebaseConfig);
+                window.db = getFirestore(app);
+                window.auth = getAuth(app);
+                setLogLevel('Debug'); // Enable debug logging
+
+                // Authenticate user
+                if (initialAuthToken) {
+                    await signInWithCustomToken(window.auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(window.auth);
+                }
+
+                onAuthStateChanged(window.auth, (user) => {
+                    if (user) {
+                        console.log("Firebase Auth successful. User ID:", user.uid);
+                    } else {
+                        console.log("Firebase Auth failed or signed out.");
+                    }
+                });
+
+                console.log("Firebase services initialized.");
+
+            } catch (error) {
+                console.error("Error initializing Firebase:", error);
+            }
+        }
+
+        // --- Firestore Data Saving Functions ---
+
+        /**
+         * Saves a new Creator Application to Firestore.
+         * @param {Object} data - Form data for the application.
+         */
+        window.saveCreatorApplication = async function(data) {
+            if (!window.db || !window.appId) {
+                return { success: false, message: "Database not initialized." };
+            }
+            try {
+                const collectionPath = `/artifacts/${window.appId}/public/data/creator_applications`;
+                const docRef = await addDoc(collection(window.db, collectionPath), {
+                    ...data,
+                    timestamp: new Date().toISOString()
+                });
+                console.log("Creator Application saved with ID: ", docRef.id);
+                return { success: true, message: "Application submitted successfully! We'll be in touch." };
+            } catch (e) {
+                console.error("Error adding creator document: ", e);
+                return { success: false, message: "Submission failed. Please try again." };
+            }
+        }
+
+        /**
+         * Saves a new Business Inquiry to Firestore.
+         * @param {Object} data - Form data for the inquiry.
+         */
+        window.saveBusinessInquiry = async function(data) {
+            if (!window.db || !window.appId) {
+                return { success: false, message: "Database not initialized." };
+            }
+            try {
+                const collectionPath = `/artifacts/${window.appId}/public/data/business_inquiries`;
+                const docRef = await addDoc(collection(window.db, collectionPath), {
+                    ...data,
+                    timestamp: new Date().toISOString()
+                });
+                console.log("Business Inquiry saved with ID: ", docRef.id);
+                return { success: true, message: "Inquiry sent successfully! We aim to respond within 24 hours." };
+            } catch (e) {
+                console.error("Error adding inquiry document: ", e);
+                return { success: false, message: "Sending failed. Please try again." };
+            }
+        }
+
+        initializeFirebase();
+    </script>
+    <script>
+        // Set up custom Tailwind configuration for the electric blue theme and typography
+        tailwind.config = {
+            darkMode: 'class', // Enables dark mode based on the 'dark' class on the HTML element
+            theme: {
+                extend: {
+                    colors: {
+                        'electric-blue': '#0070F3',
+                        'neon-blue': '#00B0FF',
+                        'electric-purple': '#FF00A0',
+                        'dark-primary': '#0A0A0A',
+                        'dark-secondary': '#1A1A1A',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        futuristic: ['Oswald', 'sans-serif'],
+                    },
+                    keyframes: {
+                        'neon-pulse': {
+                            '0%, 100%': { 'text-shadow': '0 0 4px rgba(0, 176, 255, 0.5)', 'border-color': 'rgba(0, 176, 255, 0.4)' },
+                            '50%': { 'text-shadow': '0 0 10px rgba(0, 176, 255, 0.8)', 'border-color': 'rgba(0, 176, 255, 0.8)' },
+                        },
+                        'wave-animation': {
+                            '0%': { 'background-position': '0% 50%' },
+                            '50%': { 'background-position': '100% 50%' },
+                            '100%': { 'background-position': '0% 50%' },
+                        }
+                    },
+                    animation: {
+                        'neon-pulse': 'neon-pulse 1.5s ease-in-out infinite',
+                        'wave-bg': 'wave-animation 30s ease infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Oswald:wght@200..700&display=swap');
+
+        /* Custom gradient for backgrounds and text */
+        .bg-gradient-flux {
+            background: linear-gradient(135deg, #0070F3, #FF00A0);
+        }
+        .text-gradient-flux {
+            background-image: linear-gradient(135deg, #00B0FF, #FF00A0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+        }
+
+        /* Hero Wave Background */
+        .hero-wave-bg {
+            background: linear-gradient(270deg, #0a0a0a, #000000, #0a0a0a);
+            background-size: 600% 600%;
+        }
+
+        /* Sleek Button Styles */
+        .btn-primary {
+            @apply px-8 py-3 rounded-full font-bold transition-all duration-300 transform hover:scale-[1.03] shadow-lg;
+        }
+        .btn-blue {
+            @apply bg-electric-blue text-white shadow-electric-blue/50 hover:bg-neon-blue;
+        }
+        .btn-ghost {
+            @apply bg-transparent border-2 border-neon-blue text-neon-blue hover:bg-neon-blue/20;
+        }
+
+        /* Dark Mode Specific Styles */
+        .dark body {
+            background-color: #0A0A0A;
+            color: #E5E5E5;
+        }
+
+        /* Scroll Animation Utility Class */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Favicon/Brand Icon SVG - Updated to be more inline with the generated logo aesthetic */
+        .flux-logo-svg {
+            width: 32px;
+            height: 32px;
+        }
+    </style>
+</head>
+
+<body class="font-sans dark:bg-dark-primary bg-white transition-colors duration-500">
+
+    <!-- Theme Toggle & Logo -->
+    <header class="sticky top-0 z-50 bg-white/95 dark:bg-dark-primary/95 backdrop-blur-sm shadow-md transition-colors duration-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
+            <!-- Logo - Updated SVG with modern wave element -->
+            <a href="#hero" class="flex items-center space-x-2 text-2xl font-extrabold tracking-tight dark:text-white text-gray-900">
+                <svg class="flux-logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="48" class="stroke-neon-blue/80 fill-none" stroke-width="4"/>
+                    <path d="M 38 35 L 70 50 L 38 65 L 38 35 Z" fill="url(#blue-gradient)"/>
+                    <path d="M 12 50 Q 30 40 50 50 Q 70 60 88 50" stroke="url(#blue-gradient)" stroke-width="4" fill="none"/>
+                    <defs>
+                        <linearGradient id="blue-gradient" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#00B0FF"/>
+                            <stop offset="100%" stop-color="#0070F3"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span class="font-futuristic">FLUXFAME MEDIA</span>
+            </a>
+            
+            <!-- Navigation Links (Hidden on small screens) -->
+            <nav class="hidden md:flex space-x-6 text-sm font-medium">
+                <a href="#about" class="dark:text-white hover:text-electric-blue transition duration-200">About Us</a>
+                <a href="#services" class="dark:text-white hover:text-electric-blue transition duration-200">Services</a>
+                <a href="#portfolio" class="dark:text-white hover:text-electric-blue transition duration-200">Portfolio</a>
+                <a href="#creator-signup" class="dark:text-white hover:text-electric-blue transition duration-200">Creators</a>
+                <a href="#contact" class="dark:text-white hover:text-electric-blue transition duration-200">Contact</a>
+            </nav>
+
+            <!-- Theme Toggle -->
+            <button id="theme-toggle" class="p-2 rounded-full dark:bg-dark-secondary bg-gray-100 hover:ring-2 ring-electric-blue/50 transition duration-300">
+                <svg id="sun-icon" class="w-6 h-6 text-electric-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16.5 12a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z"></path>
+                </svg>
+                <svg id="moon-icon" class="w-6 h-6 text-electric-blue hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- 1. Hero Banner -->
+        <section id="hero" class="relative hero-wave-bg min-h-[90vh] flex items-center pt-16 pb-24 dark:text-white text-gray-900 overflow-hidden">
+            <!-- Abstract Digital Wave & Icon Visuals -->
+            <div class="absolute inset-0 opacity-10 pointer-events-none">
+                <div class="absolute top-0 left-0 w-full h-full bg-repeat" style="background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><defs><pattern id="p-dot" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="0.5" fill="%2300B0FF"/></pattern></defs><rect width="100%25" height="100%25" fill="url(%23p-dot)"/></svg>');"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-dark-primary to-transparent dark:from-dark-primary/90"></div>
+                <!-- Neon Glow Effect -->
+                <div class="absolute w-96 h-96 -top-20 -left-20 bg-electric-blue/30 rounded-full blur-3xl mix-blend-screen animate-pulse"></div>
+                <div class="absolute w-96 h-96 -bottom-20 -right-20 bg-electric-purple/30 rounded-full blur-3xl mix-blend-screen animate-pulse animation-delay-500"></div>
+            </div>
+
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-12 items-center z-10">
+                <div class="fade-in">
+                    <h1 class="text-6xl md:text-8xl font-futuristic font-extrabold leading-tight mb-4">
+                        FluxFame <span class="text-gradient-flux">Media</span>
+                    </h1>
+                    <p class="text-3xl md:text-4xl font-light mb-8 text-neon-blue animate-neon-pulse">
+                        Where Influence Meets Impact.
+                    </p>
+                    <p class="text-lg mb-10 max-w-lg dark:text-gray-300">
+                        Connect with high-impact creators who drive authentic reach, strong engagement, and measurable growth. Turn views into conversions with data-backed influencer campaigns.
+                    </p>
+                    <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                        <a href="#contact" class="btn-primary btn-blue">Work With Us</a>
+                        <a href="#creator-signup" class="btn-primary btn-ghost">Join as a Creator</a>
+                    </div>
+                </div>
+
+                <!-- Placeholder Visual for Influencer Impact -->
+                <div class="hidden md:block fade-in delay-200">
+                    <img src="https://placehold.co/600x400/0070F3/FFFFFF?text=Digital+Impact" alt="Abstract digital illustration of influence data." class="rounded-2xl shadow-2xl shadow-neon-blue/40 border border-neon-blue/50" loading="lazy">
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. About Us -->
+        <section id="about" class="py-24 dark:bg-dark-secondary bg-gray-50 transition-colors duration-500">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <span class="text-sm font-bold uppercase tracking-widest text-electric-purple">The Agency</span>
+                    <h2 class="mt-2 text-4xl font-extrabold dark:text-white text-gray-900">
+                        Influence That Drives <span class="text-gradient-flux">Real Results</span>
+                    </h2>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div class="fade-in order-2 md:order-1">
+                        <p class="mt-4 text-lg dark:text-gray-400 text-gray-600 leading-relaxed">
+                            FluxFame Media connects brands with high-impact creators to generate authentic reach, strong engagement, and measurable growth. We create influencer campaigns that don’t just get views — they drive conversions.
+                        </p>
+                        <div class="mt-8 space-y-4">
+                            <div class="flex items-center space-x-3">
+                                <span class="w-8 h-8 flex items-center justify-center rounded-full bg-electric-blue/20 text-electric-blue">✓</span>
+                                <span class="font-medium dark:text-white">Premium Partnerships</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <span class="w-8 h-8 flex items-center justify-center rounded-full bg-electric-blue/20 text-electric-blue">✓</span>
+                                <span class="font-medium dark:text-white">Verified & Vetted Creators</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <span class="w-8 h-8 flex items-center justify-center rounded-full bg-electric-blue/20 text-electric-blue">✓</span>
+                                <span class="font-medium dark:text-white">Data-Driven ROI</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="fade-in order-1 md:order-2">
+                        <img src="https://placehold.co/600x400/1A1A1A/00B0FF?text=Data+Driven+Growth" alt="Professional meeting showing data charts." class="rounded-xl shadow-2xl" loading="lazy">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Services Section -->
+        <section id="services" class="py-24 dark:bg-dark-primary bg-white transition-colors duration-500">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <span class="text-sm font-bold uppercase tracking-widest text-neon-blue">Our Solutions</span>
+                    <h2 class="mt-2 text-4xl font-extrabold dark:text-white text-gray-900">
+                        Comprehensive Marketing <span class="text-gradient-flux">Services</span>
+                    </h2>
+                    <p class="mt-4 text-lg dark:text-gray-400 max-w-2xl mx-auto">From strategy to execution, we provide end-to-end influencer marketing services that deliver measurable results.</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Service Card 1 -->
+                    <div class="fade-in dark:bg-dark-secondary bg-gray-100 p-8 rounded-xl shadow-lg hover:shadow-electric-blue/20 transition-shadow duration-300 border border-transparent dark:hover:border-neon-blue/50">
+                        <div class="w-12 h-12 mb-4 rounded-lg bg-electric-blue/20 flex items-center justify-center text-electric-blue">
+                            <!-- Icon Placeholder -->
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 dark:text-white">Influencer Marketing Campaigns</h3>
+                        <p class="dark:text-gray-400 text-gray-600 text-sm">Full-scale campaigns designed to maximize brand awareness, engagement, and conversion through strategic influencer partnerships.</p>
+                    </div>
+
+                    <!-- Service Card 2 -->
+                    <div class="fade-in delay-100 dark:bg-dark-secondary bg-gray-100 p-8 rounded-xl shadow-lg hover:shadow-electric-blue/20 transition-shadow duration-300 border border-transparent dark:hover:border-neon-blue/50">
+                        <div class="w-12 h-12 mb-4 rounded-lg bg-electric-blue/20 flex items-center justify-center text-electric-blue">
+                            <!-- Icon Placeholder -->
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-5a2 2 0 012-2h-3a2 2 0 00-2 2v3zM4 11V7a2 2 0 012-2h10a2 2 0 012 2v4a2 2 0 01-2 2h-4l-5 5v-7h-1a2 2 0 01-2-2z"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 dark:text-white">Brand–Creator Collaboration Setup</h3>
+                        <p class="dark:text-gray-400 text-gray-600 text-sm">Connect with the perfect creators for your brand. We match you with influencers who align with your values and audience.</p>
+                    </div>
+                    
+                    <!-- Service Card 3 -->
+                    <div class="fade-in delay-200 dark:bg-dark-secondary bg-gray-100 p-8 rounded-xl shadow-lg hover:shadow-electric-blue/20 transition-shadow duration-300 border border-transparent dark:hover:border-neon-blue/50">
+                        <div class="w-12 h-12 mb-4 rounded-lg bg-electric-blue/20 flex items-center justify-center text-electric-blue">
+                            <!-- Icon Placeholder -->
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2h14zm-7 0V3"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 dark:text-white">Social Media Strategy & Planning</h3>
+                        <p class="dark:text-gray-400 text-gray-600 text-sm">Develop comprehensive social media strategies and content plans that resonate with your target audience and drive engagement.</p>
+                    </div>
+                    
+                    <!-- Service Card 4 -->
+                    <div class="fade-in dark:bg-dark-secondary bg-gray-100 p-8 rounded-xl shadow-lg hover:shadow-electric-blue/20 transition-shadow duration-300 border border-transparent dark:hover:border-neon-blue/50">
+                        <div class="w-12 h-12 mb-4 rounded-lg bg-electric-blue/20 flex items-center justify-center text-electric-blue">
+                            <!-- Icon Placeholder -->
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0h6"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 dark:text-white">Data-Driven Performance Reporting</h3>
+                        <p class="dark:text-gray-400 text-gray-600 text-sm">Transparent, data-driven reports that track campaign performance, ROI, and engagement metrics in real-time.</p>
+                    </div>
+                    
+                    <!-- Service Card 5 -->
+                    <div class="fade-in delay-100 dark:bg-dark-secondary bg-gray-100 p-8 rounded-xl shadow-lg hover:shadow-electric-blue/20 transition-shadow duration-300 border border-transparent dark:hover:border-neon-blue/50">
+                        <div class="w-12 h-12 mb-4 rounded-lg bg-electric-blue/20 flex items-center justify-center text-electric-blue">
+                            <!-- Icon Placeholder -->
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 dark:text-white">Talent Management for Creators</h3>
+                        <p class="dark:text-gray-400 text-gray-600 text-sm">Professional management services for creators looking to grow their brand and secure high-value partnerships.</p>
+                    </div>
+
+                    <!-- Service Card 6 (Content Planning, added for variety) -->
+                    <div class="fade-in delay-200 dark:bg-dark-secondary bg-gray-100 p-8 rounded-xl shadow-lg hover:shadow-electric-blue/20 transition-shadow duration-300 border border-transparent dark:hover:border-neon-blue/50">
+                        <div class="w-12 h-12 mb-4 rounded-lg bg-electric-blue/20 flex items-center justify-center text-electric-blue">
+                            <!-- Icon Placeholder -->
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10a3 3 0 11-6 0 3 3 0 016 0zM12 12a9 9 0 019 9H3a9 9 0 019-9zM20 18v3m3-3h-3"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 dark:text-white">End-to-End Campaign Management</h3>
+                        <p class="dark:text-gray-400 text-gray-600 text-sm">From initial ideation and creator selection to final performance review, we handle every detail so you can focus on growth.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Why Choose Us / Advantage Section -->
+        <section class="py-24 bg-gradient-to-br from-dark-primary to-dark-secondary dark:text-white text-gray-900 border-t border-b border-electric-blue/20 transition-colors duration-500">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <span class="text-sm font-bold uppercase tracking-widest text-electric-purple">Why Choose Us</span>
+                <h2 class="mt-2 text-4xl font-extrabold mb-16">
+                    The FluxFame <span class="text-neon-blue">Advantage</span>
+                </h2>
+
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-12">
+                    <!-- Feature 1 -->
+                    <div class="fade-in flex flex-col items-center p-6 border-2 border-neon-blue/30 rounded-xl bg-dark-primary/50 shadow-xl shadow-neon-blue/10">
+                        <span class="text-4xl text-neon-blue mb-4">📈</span>
+                        <h4 class="text-xl font-bold mb-2">Data-Backed Strategies</h4>
+                        <p class="text-sm text-gray-400">Every decision is powered by real-time analytics and proven performance metrics to maximize ROI.</p>
+                    </div>
+                    
+                    <!-- Feature 2 -->
+                    <div class="fade-in delay-100 flex flex-col items-center p-6 border-2 border-neon-blue/30 rounded-xl bg-dark-primary/50 shadow-xl shadow-neon-blue/10">
+                        <span class="text-4xl text-neon-blue mb-4">⭐</span>
+                        <h4 class="text-xl font-bold mb-2">Verified & High-Performing Creators</h4>
+                        <p class="text-sm text-gray-400">Access our network of thoroughly vetted, high-performing influencers with authentic engagement.</p>
+                    </div>
+                    
+                    <!-- Feature 3 -->
+                    <div class="fade-in delay-200 flex flex-col items-center p-6 border-2 border-neon-blue/30 rounded-xl bg-dark-primary/50 shadow-xl shadow-neon-blue/10">
+                        <span class="text-4xl text-neon-blue mb-4">👁️</span>
+                        <h4 class="text-xl font-bold mb-2">Guaranteed Brand Visibility</h4>
+                        <p class="text-sm text-gray-400">Strategic placement and timing ensure your brand reaches the right audience at the right moment.</p>
+                    </div>
+                    
+                    <!-- Feature 4 -->
+                    <div class="fade-in delay-300 flex flex-col items-center p-6 border-2 border-neon-blue/30 rounded-xl bg-dark-primary/50 shadow-xl shadow-neon-blue/10">
+                        <span class="text-4xl text-neon-blue mb-4">🛠️</span>
+                        <h4 class="text-xl font-bold mb-2">End-to-End Campaign Management</h4>
+                        <p class="text-sm text-gray-400">From strategy to execution to reporting, we handle every detail so you can focus on your business.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Portfolio / Case Studies -->
+        <section id="portfolio" class="py-24 dark:bg-dark-primary bg-white transition-colors duration-500">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <span class="text-sm font-bold uppercase tracking-widest text-electric-purple">Case Studies</span>
+                    <h2 class="mt-2 text-4xl font-extrabold dark:text-white text-gray-900">
+                        Campaigns That <span class="text-gradient-flux">Drive Results</span>
+                    </h2>
+                    <p class="mt-4 text-lg dark:text-gray-400 max-w-3xl mx-auto">Real success stories from brands we've helped grow through strategic influencer partnerships.</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Case Study Card 1 -->
+                    <div class="fade-in dark:bg-dark-secondary bg-gray-100 rounded-xl overflow-hidden shadow-lg border border-transparent dark:hover:border-neon-blue/50 transition-all duration-300">
+                        <img src="https://placehold.co/500x300/1E90FF/FFFFFF?text=Product+Launch" alt="Placeholder image for a product launch campaign." class="w-full h-48 object-cover" loading="lazy">
+                        <div class="p-6">
+                            <span class="text-xs font-semibold text-electric-blue uppercase">Beauty & Wellness</span>
+                            <h3 class="text-2xl font-bold mt-1 mb-3 dark:text-white">Product Line Launch</h3>
+                            <p class="text-sm dark:text-gray-400 mb-4">Sold out entire product line within 48 hours using authentic creator storytelling and exclusive previews.</p>
+                            <div class="flex justify-between text-center border-t border-gray-700/50 pt-4 text-sm">
+                                <div><p class="font-bold text-neon-blue">1.2M</p><p class="text-xs dark:text-gray-500">Reach</p></div>
+                                <div><p class="font-bold text-neon-blue">48hrs</p><p class="text-xs dark:text-gray-500">Sold Out</p></div>
+                                <div><p class="font-bold text-neon-blue">15%</p><p class="text-xs dark:text-gray-500">Engagement</p></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Case Study Card 2 -->
+                    <div class="fade-in delay-100 dark:bg-dark-secondary bg-gray-100 rounded-xl overflow-hidden shadow-lg border border-transparent dark:hover:border-neon-blue/50 transition-all duration-300">
+                        <img src="https://placehold.co/500x300/FF00A0/FFFFFF?text=App+Awareness" alt="Placeholder image for an app awareness campaign." class="w-full h-48 object-cover" loading="lazy">
+                        <div class="p-6">
+                            <span class="text-xs font-semibold text-electric-purple uppercase">Tech Product</span>
+                            <h3 class="text-2xl font-bold mt-1 mb-3 dark:text-white">App Awareness Campaign</h3>
+                            <p class="text-sm dark:text-gray-400 mb-4">Achieved 500K+ downloads in the first month through strategic creator partnerships across multiple platforms.</p>
+                            <div class="flex justify-between text-center border-t border-gray-700/50 pt-4 text-sm">
+                                <div><p class="font-bold text-neon-blue">500K+</p><p class="text-xs dark:text-gray-500">Downloads</p></div>
+                                <div><p class="font-bold text-neon-blue">3.8M</p><p class="text-xs dark:text-gray-500">Video Views</p></div>
+                                <div><p class="font-bold text-neon-blue">12%</p><p class="text-xs dark:text-gray-500">Conversion Rate</p></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Case Study Card 3 (New Placeholder) -->
+                    <div class="fade-in delay-200 dark:bg-dark-secondary bg-gray-100 rounded-xl overflow-hidden shadow-lg border border-transparent dark:hover:border-neon-blue/50 transition-all duration-300">
+                        <img src="https://placehold.co/500x300/0070F3/FFFFFF?text=Fashion+Launch" alt="Placeholder image for a fashion brand launch." class="w-full h-48 object-cover" loading="lazy">
+                        <div class="p-6">
+                            <span class="text-xs font-semibold text-electric-blue uppercase">E-Commerce Campaign</span>
+                            <h3 class="text-2xl font-bold mt-1 mb-3 dark:text-white">Fashion Brand Growth</h3>
+                            <p class="text-sm dark:text-gray-400 mb-4">Generated 2.5M impressions and 45% increase in sales through targeted micro-influencer partnerships.</p>
+                            <div class="flex justify-between text-center border-t border-gray-700/50 pt-4 text-sm">
+                                <div><p class="font-bold text-neon-blue">2.5M</p><p class="text-xs dark:text-gray-500">Impressions</p></div>
+                                <div><p class="font-bold text-neon-blue">45%</p><p class="text-xs dark:text-gray-500">Sales Growth</p></div>
+                                <div><p class="font-bold text-neon-blue">8.2%</p><p class="text-xs dark:text-gray-500">Engagement Rate</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Call to Action / Strategy Call -->
+        <section id="cta" class="py-24 bg-gradient-to-r from-electric-blue to-electric-purple text-white shadow-xl shadow-electric-blue/50">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h2 class="text-5xl font-futuristic font-extrabold leading-tight mb-4 animate-neon-pulse">
+                    Ready to Make Your Brand Go Viral?
+                </h2>
+                <p class="text-xl mb-10 opacity-90">
+                    Let's create an influencer marketing campaign that drives real results. Book a free strategy call and discover how we can amplify your brand's reach and impact.
+                </p>
+                <a href="#contact" class="btn-primary bg-white text-electric-blue shadow-lg hover:bg-gray-100">
+                    Book a Free Strategy Call
+                </a>
+            </div>
+        </section>
+
+        <!-- 7. Creator Sign-Up Section -->
+        <section id="creator-signup" class="py-24 dark:bg-dark-secondary bg-gray-50 transition-colors duration-500">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <span class="text-sm font-bold uppercase tracking-widest text-electric-blue">For Creators</span>
+                <h2 class="mt-2 text-4xl font-extrabold dark:text-white text-gray-900 mb-12">
+                    Join Our <span class="text-gradient-flux">Talent Pool</span>
+                </h2>
+
+                <!-- Creator Sign Up Form -->
+                <form id="creator-form" class="dark:bg-dark-primary bg-white p-8 md:p-12 rounded-xl shadow-2xl space-y-6 border border-neon-blue/30 fade-in">
+                    <p class="dark:text-gray-400 text-gray-600 mb-6">Are you an influencer ready to work with premium brands? Join FluxFame Media's talent pool and unlock exclusive partnership opportunities.</p>
+                    
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <input type="text" id="creator-name" placeholder="Full Name *" required class="w-full p-3 dark:bg-dark-secondary bg-gray-100 border border-neon-blue/30 dark:text-white rounded-lg focus:ring-electric-blue focus:border-electric-blue">
+                        <input type="email" id="creator-email" placeholder="Email Address *" required class="w-full p-3 dark:bg-dark-secondary bg-gray-100 border border-neon-blue/30 dark:text-white rounded-lg focus:ring-electric-blue focus:border-electric-blue">
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <select id="creator-platform" required class="w-full p-3 dark:bg-dark-secondary bg-gray-100 border border-neon-blue/30 dark:text-white rounded-lg focus:ring-electric-blue focus:border-electric-blue">
+                            <option value="">Primary Platform *</option>
+                            <option value="tiktok">TikTok</option>
+                            <option value="instagram">Instagram</option>
+                            <option value="youtube">YouTube</option>
+                            <option value="twitch">Twitch</option>
+                        </select>
+                        <select id="creator-followers" required class="w-full p-3 dark:bg-dark-secondary bg-gray-100 border border-neon-blue/30 dark:text-white rounded-lg focus:ring-electric-blue focus:border-electric-blue">
+                            <option value="">Follower Count *</option>
+                            <option value="10k-50k">10K - 50K</option>
+                            <option value="50k-100k">50K - 100K</option>
+                            <option value="100k-500k">100K - 500K</option>
+                            <option value="500k+">500K+</option>
+                        </select>
+                    </div>
+
+                    <input type="text" id="creator-handle" placeholder="Social Media Handle (@yourhandle) *" required class="w-full p-3 dark:bg-dark-secondary bg-gray-100 border border-neon-blue/30 dark:text-white rounded-lg focus:ring-electric-blue focus:border-electric-blue">
+                    <input type="text" id="creator-niche" placeholder="Content Niche (e.g., Gaming, Fashion, Finance) *" required class="w-full p-3 dark:bg-dark-secondary bg-gray-100 border border-neon-blue/30 dark:text-white rounded-lg focus:ring-electric-blue focus:border-electric-blue">
+                    
+                    <textarea id="creator-about" placeholder="Tell Us About Yourself (Your story, content style, and what makes you unique) *" rows="4" required class="w-full p-3 dark:bg-dark-secondary bg-gray-100 border border-neon-blue/30 dark:text-white rounded-lg focus:ring-electric-blue focus:border-electric-blue"></textarea>
+
+                    <button type="submit" id="creator-submit-btn" class="btn-primary w-full bg-gradient-to-r from-electric-blue to-electric-purple text-white hover:opacity-90 transition-opacity">
+                        Join the Talent Pool &rarr;
+                    </button>
+                    <p id="creator-message" class="text-sm dark:text-gray-400 text-gray-600 mt-2 min-h-[1.5rem]"></p>
+                    <p class="text-xs dark:text-gray-500 mt-2">Your information is secure and confidential.</p>
+                </form>
+            </div>
+        </section>
+
+        <!-- 8. Contact Section & Footer -->
+        <footer id="contact" class="dark:bg-dark-primary bg-gray-900 text-white pt-24 pb-8 transition-colors duration-500">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid md:grid-cols-4 gap-12 border-b border-gray-700 pb-12">
+                    
+                    <!-- Agency Info & Logo -->
+                    <div>
+                        <a href="#" class="flex items-center space-x-2 text-2xl font-extrabold tracking-tight text-white mb-4">
+                            <svg class="flux-logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="50" cy="50" r="48" class="stroke-neon-blue/50 fill-none" stroke-width="4"/>
+                                <path d="M 38 35 L 70 50 L 38 65 L 38 35 Z" fill="url(#blue-gradient-footer)"/>
+                                <path d="M 12 50 Q 30 40 50 50 Q 70 60 88 50" stroke="url(#blue-gradient-footer)" stroke-width="4" fill="none"/>
+                                <defs>
+                                    <linearGradient id="blue-gradient-footer" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#00B0FF"/>
+                                        <stop offset="100%" stop-color="#0070F3"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <span class="font-futuristic">FLUXFAME MEDIA</span>
+                        </a>
+                        <p class="text-sm text-gray-400 max-w-xs mb-4">
+                            Where Influence Meets Impact. Connecting brands with high-impact creators for authentic reach and measurable growth.
+                        </p>
+                        <div class="flex space-x-4">
+                            <!-- Social Media Icons (Placeholders) -->
+                            <a href="#" class="text-gray-400 hover:text-neon-blue transition duration-200">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.163c3.204 0 3.584.012 4.85.07c3.252.148 4.772 1.583 4.909 4.909.058 1.265.068 1.645.068 4.849 0 3.205-.01 3.584-.068 4.849-.137 3.225-1.55 4.772-4.909 4.909-1.265.058-1.644.07-4.85.07-3.204 0-3.584-.01-4.849-.07-3.26-.148-4.779-1.583-4.909-4.909-.058-1.265-.068-1.644-.068-4.849 0-3.204.01-3.584.068-4.849.136-3.325 1.56-4.772 4.909-4.909 1.26-.058 1.64-.07 4.849-.07zM12 0C8.74 0 8.33.014 7.07.071c-3.55.163-5.468 2.053-5.632 5.632C1.373 7.07 1.36 7.48 1.36 12s.014 4.93.071 6.19c.164 3.556 2.05 5.467 5.632 5.632 1.26.058 1.64.07 4.9.07s3.64-.013 4.9-.071c3.582-.164 5.467-2.056 5.632-5.632.057-1.26.07-1.64.07-4.9s-.013-3.64-.071-4.9c-.164-3.556-2.056-5.467-5.632-5.632-1.26-.058-1.64-.07-4.9-.07zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zm0 10.162a4 4 0 110-8 4 4 0 010 8zm8.61-9.92A1.4 1.4 0 1017.5 7.61 1.4 1.4 0 0019.22 5.838z"/></svg>
+                            </a>
+                            <a href="#" class="text-gray-400 hover:text-neon-blue transition duration-200">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22 6.012a8.775 8.775 0 01-2.515.694A4.382 4.382 0 0021.6 4.35a8.736 8.736 0 01-2.77 1.056A4.38 4.38 0 0015.65 3a4.375 4.375 0 00-4.375 4.375c0 .344.04.678.118.998A12.428 12.428 0 013 5.495a4.373 4.373 0 001.358 5.845 4.316 4.316 0 01-1.984-.548v.056a4.376 4.376 0 003.5 4.305 4.417 4.417 0 01-1.975.075 4.379 4.379 0 004.09 3.033A8.777 8.777 0 013 20.218a12.404 12.404 0 006.746 1.978c8.09 0 12.51-6.702 12.51-12.51 0-.19-.004-.38-.013-.57a8.943 8.943 0 002.197-2.268z"/></svg>
+                            </a>
+                            <a href="#" class="text-gray-400 hover:text-neon-blue transition duration-200">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 5.4V3H4v2.4L12 12l8-6.6zM2 6.5V20h20V6.5L12 14 2 6.5z"/></svg>
+                            </a>
+                            <a href="#" class="text-gray-400 hover:text-neon-blue transition duration-200">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12.5 1.5c-6.84 0-12.5 5.66-12.5 12.5s5.66 12.5 12.5 12.5 12.5-5.66 12.5-12.5-5.66-12.5-12.5-12.5zm5.1 8.5c.34 0 .61.27.61.61v4.78c0 .34-.27.61-.61.61h-2.58v-4.78h2.58v-.61zm-4.48-1.22c.1-.15.22-.27.37-.37.34-.34.78-.56 1.25-.56s.91.22 1.25.56c.15.1.27.22.37.37.5.5.78 1.15.78 1.84v4.78c0 .69-.28 1.34-.78 1.84-.1.15-.22.27-.37.37-.34.34-.78.56-1.25.56s-.91-.22-1.25-.56c-.15-.1-.27-.22-.37-.37-.5-.5-.78-1.15-.78-1.84v-4.78c0-.69.28-1.34.78-1.84z"/></svg>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Quick Links -->
+                    <div>
+                        <h4 class="text-lg font-bold mb-4 text-neon-blue">Quick Links</h4>
+                        <ul class="space-y-2 text-gray-400 text-sm">
+                            <li><a href="#hero" class="hover:text-white transition duration-200">Home</a></li>
+                            <li><a href="#about" class="hover:text-white transition duration-200">About Us</a></li>
+                            <li><a href="#services" class="hover:text-white transition duration-200">Services</a></li>
+                            <li><a href="#portfolio" class="hover:text-white transition duration-200">Portfolio</a></li>
+                        </ul>
+                    </div>
+                    
+                    <!-- For Creators -->
+                    <div>
+                        <h4 class="text-lg font-bold mb-4 text-neon-blue">For Creators</h4>
+                        <ul class="space-y-2 text-gray-400 text-sm">
+                            <li><a href="#creator-signup" class="hover:text-white transition duration-200">Join Our Talent Pool</a></li>
+                            <li><a href="#services" class="hover:text-white transition duration-200">Talent Management</a></li>
+                            <li><a href="#portfolio" class="hover:text-white transition duration-200">Success Stories</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Contact Form -->
+                    <div class="md:col-span-1">
+                        <h4 class="text-lg font-bold mb-4 text-neon-blue">Business Inquiries</h4>
+                        <p class="text-sm text-gray-400 mb-4">Ready to start a campaign? Send us a brief message.</p>
+                        <form id="inquiry-form" class="space-y-3">
+                            <input type="text" id="inquiry-name" placeholder="Your Name" required class="w-full p-2 bg-dark-secondary/80 border border-neon-blue/20 text-white rounded-lg text-sm focus:ring-neon-blue focus:border-neon-blue">
+                            <input type="email" id="inquiry-email" placeholder="Your Email" required class="w-full p-2 bg-dark-secondary/80 border border-neon-blue/20 text-white rounded-lg text-sm focus:ring-neon-blue focus:border-neon-blue">
+                            <textarea id="inquiry-message" placeholder="Message" rows="2" required class="w-full p-2 bg-dark-secondary/80 border border-neon-blue/20 text-white rounded-lg text-sm focus:ring-neon-blue focus:border-neon-blue"></textarea>
+                            <button type="submit" id="inquiry-submit-btn" class="w-full p-2 bg-electric-blue text-white rounded-lg font-semibold hover:bg-neon-blue transition duration-200">
+                                Send Inquiry
+                            </button>
+                            <p id="inquiry-message-status" class="text-xs text-gray-400 min-h-[1rem]"></p>
+                        </form>
+                    </div>
+
+                </div>
+
+                <!-- Copyright & Policy -->
+                <div class="flex flex-col sm:flex-row justify-between items-center mt-8 text-sm text-gray-500">
+                    <p>&copy; 2025 FluxFame Media. All rights reserved.</p>
+                    <div class="space-x-4 mt-4 sm:mt-0">
+                        <a href="#" class="hover:text-white transition duration-200">Privacy Policy</a>
+                        <a href="#" class="hover:text-white transition duration-200">Terms of Service</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const htmlElement = document.documentElement;
+            const themeToggle = document.getElementById('theme-toggle');
+            const sunIcon = document.getElementById('sun-icon');
+            const moonIcon = document.getElementById('moon-icon');
+            const fadeElements = document.querySelectorAll('.fade-in');
+            const creatorForm = document.getElementById('creator-form');
+            const inquiryForm = document.getElementById('inquiry-form');
+            const creatorMessage = document.getElementById('creator-message');
+            const inquiryMessage = document.getElementById('inquiry-message-status');
+
+            // Helper function to show form status
+            function showStatus(element, message, isSuccess) {
+                element.textContent = message;
+                element.className = `text-sm mt-2 ${isSuccess ? 'text-neon-blue' : 'text-electric-purple'}`;
+            }
+
+            // --- Form Submission Handlers ---
+
+            creatorForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                showStatus(creatorMessage, "Submitting application...", false);
+
+                const data = {
+                    fullName: document.getElementById('creator-name').value,
+                    email: document.getElementById('creator-email').value,
+                    primaryPlatform: document.getElementById('creator-platform').value,
+                    followerCount: document.getElementById('creator-followers').value,
+                    socialHandle: document.getElementById('creator-handle').value,
+                    niche: document.getElementById('creator-niche').value,
+                    about: document.getElementById('creator-about').value,
+                };
+
+                const result = await window.saveCreatorApplication(data);
+                showStatus(creatorMessage, result.message, result.success);
+
+                if (result.success) {
+                    creatorForm.reset();
+                    // Clear message after 5 seconds
+                    setTimeout(() => showStatus(creatorMessage, '', false), 5000);
+                }
+            });
+
+            inquiryForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                showStatus(inquiryMessage, "Sending inquiry...", false);
+
+                const data = {
+                    name: document.getElementById('inquiry-name').value,
+                    email: document.getElementById('inquiry-email').value,
+                    message: document.getElementById('inquiry-message').value,
+                };
+
+                const result = await window.saveBusinessInquiry(data);
+                showStatus(inquiryMessage, result.message, result.success);
+
+                if (result.success) {
+                    inquiryForm.reset();
+                    // Clear message after 5 seconds
+                    setTimeout(() => showStatus(inquiryMessage, '', false), 5000);
+                }
+            });
+
+
+            // --- Theme Toggling Logic ---
+            const currentTheme = localStorage.getItem('theme');
+            if (currentTheme === 'dark' || (!currentTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                htmlElement.classList.add('dark');
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            } else {
+                htmlElement.classList.remove('dark');
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            }
+
+            themeToggle.addEventListener('click', () => {
+                if (htmlElement.classList.contains('dark')) {
+                    htmlElement.classList.remove('dark');
+                    localStorage.setItem('theme', 'light');
+                    sunIcon.classList.remove('hidden');
+                    moonIcon.classList.add('hidden');
+                } else {
+                    htmlElement.classList.add('dark');
+                    localStorage.setItem('theme', 'dark');
+                    sunIcon.classList.add('hidden');
+                    moonIcon.classList.remove('hidden');
+                }
+            });
+
+            // --- Scroll Animation Logic (Intersection Observer) ---
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.1 // Trigger when 10% of the item is visible
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        // Stop observing after it becomes visible
+                        observer.unobserve(entry.target); 
+                    }
+                });
+            }, observerOptions);
+
+            fadeElements.forEach(el => observer.observe(el));
+        });
+    </script>
+</body>
+</html>
